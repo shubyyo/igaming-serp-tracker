@@ -24,6 +24,7 @@
 
  "reference_window_days": 90,
  "reference_min_days": 30,
+ "own_reference_min_days": 10,
  "bootstrap_reference": {"p50": 43.9, "p80": 46.0, "p95": 50.4, "p99": 54.5},
  "publish_days": 365
 }

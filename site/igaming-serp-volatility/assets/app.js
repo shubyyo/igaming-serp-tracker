@@ -285,6 +285,7 @@
     if (ref) {
       if (ref.source === 'bootstrap') lg += ' (provisional reference until 30 clean days exist)';
       else if (ref.source === 'calibration') lg += ' (starting reference from a pre-launch SERP sample until 30 clean days exist)';
+      else if (ref.source === 'own history') lg += ' (provisional: measured on this series' own ' + ref.n + ' clean days so far, until 30 days before a month exist)';
       else lg += ' (' + ref.source + ', frozen for the month)';
     }
     lg += '. Hollow dots are provisional days; gaps are days with too little clean data.';

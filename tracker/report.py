@@ -97,8 +97,9 @@ def global_series(market_points, settings):
 def reference(points, month, settings, frozen, code=None):
     """P50/P80/P95/P99 for `month` (YYYY-MM): trailing window before the month starts, frozen once made.
 
-    Until a series has `reference_min_days` of its own history, it uses its pre-launch calibration
-    (settings["calibration"][code]) or, failing that, the generic bootstrap. Those stand-ins are
+    Until a series has `reference_min_days` of trailing history, it uses all of its own clean days so far
+    (once there are `own_reference_min_days`), else its pre-launch calibration
+    (settings["calibration"][code]), else the generic bootstrap. Those stand-ins are
     re-derived on every rebuild rather than frozen, so a corrected calibration takes effect.
     """
     if month in frozen and frozen[month].get("source", "").startswith("trailing"):
@@ -107,9 +108,15 @@ def reference(points, month, settings, frozen, code=None):
     lo = shift(start, -settings.get("reference_window_days", 90))
     vals = [p["v"] for p in points
             if lo <= p["d"] < start and p["v"] is not None and not p["degraded"] and not p["provisional"]]
+    # Before 30 trailing days exist: the series' own clean days so far, re-measured on every rebuild.
+    # A starting reference measured on other data can sit far from what this series' own fetches show.
+    own = [p["v"] for p in points if p["v"] is not None and not p["degraded"] and not p["provisional"]]
     if len(vals) >= settings.get("reference_min_days", 30):
         ref = {k: round(scoring.percentile(vals, q), 3) for k, q in (("p50", 50), ("p80", 80), ("p95", 95), ("p99", 99))}
         ref.update(n=len(vals), source="trailing %d days" % settings.get("reference_window_days", 90))
+    elif len(own) >= settings.get("own_reference_min_days", 10):
+        ref = {k: round(scoring.percentile(own, q), 3) for k, q in (("p50", 50), ("p80", 80), ("p95", 95), ("p99", 99))}
+        ref.update(n=len(own), source="own history")
     elif code in (settings.get("calibration") or {}):
         ref = dict(settings["calibration"][code], n=len(vals))
     else:

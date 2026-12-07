@@ -1,206 +1,164 @@
 {
  "br": {
   "2026-11": {
-   "days": 49,
-   "keywords": 82,
-   "n": 0,
-   "p50": 44.617,
-   "p80": 46.57,
-   "p95": 51.434,
-   "p99": 53.583,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 32.49,
+   "p80": 35.999,
+   "p95": 37.44,
+   "p99": 38.128,
+   "source": "own history"
   },
   "2026-12": {
-   "days": 49,
-   "keywords": 82,
-   "n": 7,
-   "p50": 44.617,
-   "p80": 46.57,
-   "p95": 51.434,
-   "p99": 53.583,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 32.49,
+   "p80": 35.999,
+   "p95": 37.44,
+   "p99": 38.128,
+   "source": "own history"
   }
  },
  "ca": {
   "2026-11": {
-   "days": 28,
-   "keywords": 27,
-   "n": 0,
-   "p50": 48.928,
-   "p80": 50.719,
-   "p95": 56.565,
-   "p99": 59.597,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 38.867,
+   "p80": 40.859,
+   "p95": 44.159,
+   "p99": 44.272,
+   "source": "own history"
   },
   "2026-12": {
-   "days": 28,
-   "keywords": 27,
-   "n": 7,
-   "p50": 48.928,
-   "p80": 50.719,
-   "p95": 56.565,
-   "p99": 59.597,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 38.867,
+   "p80": 40.859,
+   "p95": 44.159,
+   "p99": 44.272,
+   "source": "own history"
   }
  },
  "de": {
   "2026-11": {
-   "n": 0,
-   "p50": 43.9,
-   "p80": 46.0,
-   "p95": 50.4,
-   "p99": 54.5,
-   "source": "bootstrap"
+   "n": 13,
+   "p50": 36.663,
+   "p80": 40.056,
+   "p95": 40.765,
+   "p99": 40.869,
+   "source": "own history"
   },
   "2026-12": {
-   "n": 7,
-   "p50": 43.9,
-   "p80": 46.0,
-   "p95": 50.4,
-   "p99": 54.5,
-   "source": "bootstrap"
+   "n": 13,
+   "p50": 36.663,
+   "p80": 40.056,
+   "p95": 40.765,
+   "p99": 40.869,
+   "source": "own history"
   }
  },
  "es": {
   "2026-11": {
-   "n": 0,
-   "p50": 43.9,
-   "p80": 46.0,
-   "p95": 50.4,
-   "p99": 54.5,
-   "source": "bootstrap"
+   "n": 12,
+   "p50": 38.972,
+   "p80": 42.416,
+   "p95": 44.223,
+   "p99": 44.529,
+   "source": "own history"
   },
   "2026-12": {
-   "n": 7,
-   "p50": 43.9,
-   "p80": 46.0,
-   "p95": 50.4,
-   "p99": 54.5,
-   "source": "bootstrap"
+   "n": 12,
+   "p50": 38.972,
+   "p80": 42.416,
+   "p95": 44.223,
+   "p99": 44.529,
+   "source": "own history"
   }
  },
  "global": {
   "2026-11": {
-   "days": 46,
-   "markets": 6,
-   "n": 0,
-   "p50": 43.937,
-   "p80": 46.043,
-   "p95": 50.403,
-   "p99": 54.491,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 12,
+   "p50": 36.287,
+   "p80": 38.377,
+   "p95": 38.659,
+   "p99": 38.781,
+   "source": "own history"
   },
   "2026-12": {
-   "days": 46,
-   "markets": 6,
-   "n": 7,
-   "p50": 43.937,
-   "p80": 46.043,
-   "p95": 50.403,
-   "p99": 54.491,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 12,
+   "p50": 36.287,
+   "p80": 38.377,
+   "p95": 38.659,
+   "p99": 38.781,
+   "source": "own history"
   }
  },
  "it": {
   "2026-11": {
-   "days": 48,
-   "keywords": 125,
-   "n": 0,
-   "p50": 39.706,
-   "p80": 43.587,
-   "p95": 47.948,
-   "p99": 52.831,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 32.642,
+   "p80": 36.13,
+   "p95": 36.664,
+   "p99": 37.028,
+   "source": "own history"
   },
   "2026-12": {
-   "days": 48,
-   "keywords": 125,
-   "n": 7,
-   "p50": 39.706,
-   "p80": 43.587,
-   "p95": 47.948,
-   "p99": 52.831,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 32.642,
+   "p80": 36.13,
+   "p95": 36.664,
+   "p99": 37.028,
+   "source": "own history"
   }
  },
  "mx": {
   "2026-11": {
-   "days": 49,
-   "keywords": 69,
-   "n": 0,
-   "p50": 43.756,
-   "p80": 46.046,
-   "p95": 52.11,
-   "p99": 55.771,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 12,
+   "p50": 39.497,
+   "p80": 41.362,
+   "p95": 43.829,
+   "p99": 44.899,
+   "source": "own history"
   },
   "2026-12": {
-   "days": 49,
-   "keywords": 69,
-   "n": 7,
-   "p50": 43.756,
-   "p80": 46.046,
-   "p95": 52.11,
-   "p99": 55.771,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 12,
+   "p50": 39.497,
+   "p80": 41.362,
+   "p95": 43.829,
+   "p99": 44.899,
+   "source": "own history"
   }
  },
  "uk": {
   "2026-11": {
-   "days": 28,
-   "keywords": 22,
-   "n": 0,
-   "p50": 43.972,
-   "p80": 47.486,
-   "p95": 51.378,
-   "p99": 52.742,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 35.08,
+   "p80": 37.136,
+   "p95": 37.453,
+   "p99": 37.775,
+   "source": "own history"
   },
   "2026-12": {
-   "days": 28,
-   "keywords": 22,
-   "n": 7,
-   "p50": 43.972,
-   "p80": 47.486,
-   "p95": 51.378,
-   "p99": 52.742,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 35.08,
+   "p80": 37.136,
+   "p95": 37.453,
+   "p99": 37.775,
+   "source": "own history"
   }
  },
  "us": {
   "2026-11": {
-   "days": 46,
-   "keywords": 52,
-   "n": 0,
-   "p50": 42.382,
-   "p80": 47.464,
-   "p95": 53.655,
-   "p99": 60.275,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 36.742,
+   "p80": 39.845,
+   "p95": 45.142,
+   "p99": 47.084,
+   "source": "own history"
   },
   "2026-12": {
-   "days": 46,
-   "keywords": 52,
-   "n": 7,
-   "p50": 42.382,
-   "p80": 47.464,
-   "p95": 53.655,
-   "p99": 60.275,
-   "sample": "pre-launch mobile Google SERP sample, 2026-10-02 to 2026-11-22",
-   "source": "calibration"
+   "n": 13,
+   "p50": 36.742,
+   "p80": 39.845,
+   "p95": 45.142,
+   "p99": 47.084,
+   "source": "own history"
   }
  }
 }

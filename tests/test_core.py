@@ -213,6 +213,16 @@ class Pipeline(unittest.TestCase):
         xml.dom.minidom.parse(os.path.join(site, "badge", "uk.svg"))
         xml.dom.minidom.parseString(badge.render("A & B", None, None))
 
+    def test_own_history_replaces_calibration_after_ten_days(self):
+        pts = [{"d": shift("2026-11-24", i), "v": 30.0 + i, "degraded": False, "provisional": False} for i in range(13)]
+        cal = {"p50": 44.0, "p80": 46.0, "p95": 50.0, "p99": 54.0, "source": "calibration"}
+        settings = {"calibration": {"uk": cal}, "bootstrap_reference": cal}
+        ref = report.reference(pts, "2026-12", settings, {}, "uk")
+        self.assertEqual((ref["source"], ref["n"], ref["p50"]), ("own history", 13, 36.0))
+        self.assertEqual(report.reference(pts[:9], "2026-12", settings, {}, "uk")["source"], "calibration")
+        # The score of a typical own day sits mid-scale instead of pinned near 0.
+        self.assertAlmostEqual(scoring.display_score(36.0, ref), 5.0)
+
     def test_sitemap(self):
         settings = {"min_scored_keywords": 1, "bootstrap_reference": {"p50": 1, "p80": 2, "p95": 3, "p99": 4},
                     "global_min_markets": 1, "site_url": "https://t.example/tool/",
