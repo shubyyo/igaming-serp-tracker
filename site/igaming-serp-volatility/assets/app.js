@@ -38,10 +38,11 @@
     if (parent) parent.appendChild(n);
     return n;
   }
-  function chip(node, band) {
+  function chip(node, band, recal) {
     node.dataset.band = band || '';
-    node.textContent = band ? BAND[band] : 'no data';
+    node.textContent = band ? BAND[band] : recal ? 'recalibrating' : 'no data';
   }
+  function recal(m) { return m && m.reference && m.reference.source === 'recalibrating' ? m.reference : null; }
   function scored(points) { return points.filter(function (p) { return p.s != null && !p.g; }); }
   function copy(btn, field, label) {
     btn.addEventListener('click', function () {
@@ -81,13 +82,15 @@
     var n = scored(g.series).length;
     $('#bulletin').textContent = 'Daily bulletin' + (n ? ' · No. ' + n : '') + (S.latest_date ? ' · ' + fmt(S.latest_date, { weekday: 'short', year: 'numeric' }) : '');
     $('#hero-num').textContent = l && l.s != null ? l.s.toFixed(1) : '–';
-    chip($('#hero-band'), l && l.b);
+    var rc = recal(g);
+    chip($('#hero-band'), l && l.b, rc);
     var meta = 'All markets · ' + (l ? l.n : 0) + ' of ' + S.markets.length + ' reporting';
     if (l && l.p) meta += ' · provisional';
+    if (rc) meta += ' · recalibrating after a data source change (' + Math.min(rc.n, rc.need) + ' of ' + rc.need + ' clean days)';
     $('#hero-meta').textContent = meta;
 
     var pts = scored(g.series);
-    var last7 = pts.slice(-7), last30 = pts.filter(function (p) { return day(p.d) > day(S.latest_date) - 30 * 864e5; });
+    var last7 = pts.filter(function (p) { return day(p.d) > day(S.latest_date) - 7 * 864e5; }), last30 = pts.filter(function (p) { return day(p.d) > day(S.latest_date) - 30 * 864e5; });
     if (last7.length) $('#stat-avg').textContent = (last7.reduce(function (a, p) { return a + p.s; }, 0) / last7.length).toFixed(1);
     if (last30.length) {
       var hi = last30.reduce(function (a, p) { return p.s > a.s ? p : a; });
@@ -128,7 +131,7 @@
       c.querySelector('.card__top span').textContent = m.name;
       c.querySelector('.card__top .mono').textContent = m.code.toUpperCase();
       c.querySelector('.card__score').textContent = l.s != null ? l.s.toFixed(1) + (l.p ? '*' : '') : '–';
-      chip(c.querySelector('.chip'), l.b);
+      chip(c.querySelector('.chip'), l.b, recal(m));
       c.appendChild(spark(m.series.slice(-30)));
       var foot = document.createElement('div');
       foot.className = 'card__foot';
@@ -270,7 +273,8 @@
       var cx = x(day(best.d));
       cursor.setAttribute('x1', cx); cursor.setAttribute('x2', cx); cursor.setAttribute('visibility', 'visible');
       var txt = fmt(best.d, { year: 'numeric' }) + ' · ';
-      if (best.s == null || best.g) txt += 'too little clean data';
+      if (best.s == null && !best.g && best.v != null) txt += 'recalibrating after a data source change';
+      else if (best.s == null || best.g) txt += 'too little clean data';
       else txt += best.s.toFixed(1) + ' ' + BAND[best.b] + ' · ' + best.n + (current === 'global' ? ' markets' : ' keywords') + (best.p ? ' · provisional' : '');
       tip.textContent = txt;
       tip.hidden = false;
@@ -285,6 +289,7 @@
     if (ref) {
       if (ref.source === 'bootstrap') lg += ' (provisional reference until 30 clean days exist)';
       else if (ref.source === 'calibration') lg += ' (starting reference from a pre-launch SERP sample until 30 clean days exist)';
+      else if (ref.source === 'recalibrating') lg = 'Recalibrating: the data source changed on ' + fmt(ref.since, { year: 'numeric' }) + ' (see note below the chart), so scores resume once the new data has ' + ref.need + ' clean days (' + Math.min(ref.n, ref.need) + ' so far)';
       else if (ref.source === 'own history') lg += ' (provisional: measured on this series’ own ' + ref.n + ' clean days so far, until 30 clean days exist)';
       else lg += ' (' + ref.source + ', frozen for the month)';
     }

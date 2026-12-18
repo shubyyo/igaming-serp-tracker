@@ -21,6 +21,20 @@ def _days_between(a, b):
     return (date.fromisoformat(b) - date.fromisoformat(a)).days
 
 
+def effective_src(settings, d, src):
+    """The provider label used for scoring: `source_epochs` relabel a provider from a date on.
+
+    A provider can change how it fetches without any change on our side (SerpApi on 2026-12-12:
+    non-US mobile results stopped flipping between result sets). Relabelling those days as a new
+    source makes the scorer re-baseline exactly as it would on a provider switch, and keeps the
+    references of the two regimes apart. Stored day files are left as fetched.
+    """
+    for e in sorted(settings.get("source_epochs") or [], key=lambda e: e["from"]):
+        if d >= e["from"] and src == e.get("provider", src):
+            src = e["src"]
+    return src
+
+
 def market_series(store, code, days, settings):
     """One point per day for a market, plus per-keyword volatility for each day."""
     lookback = settings.get("lookback_days", 7)
@@ -45,7 +59,7 @@ def market_series(store, code, days, settings):
             if st not in guard.VERIFIED and st != "quarantined":
                 continue
             hist = last.get(kw, [])
-            src = e.get("src")
+            src = effective_src(settings, d, e.get("src"))
             if hist and hist[-1][2] and src and hist[-1][2] != src:
                 # Different providers see slightly different SERPs: rebase instead of scoring the switch.
                 switches.setdefault(src, d)
@@ -94,16 +108,22 @@ def global_series(market_points, settings):
     return out
 
 
-def reference(points, month, settings, frozen, code=None):
+def reference(points, month, settings, frozen, code=None, epoch=None):
     """P50/P80/P95/P99 for `month` (YYYY-MM): trailing window before the month starts, frozen once made.
 
     Until a series has `reference_min_days` of trailing history, it uses all of its own clean days so far
     (once there are `own_reference_min_days`), else its pre-launch calibration
     (settings["calibration"][code]), else the generic bootstrap. Those stand-ins are
     re-derived on every rebuild rather than frozen, so a corrected calibration takes effect.
+
+    After a source switch (`epoch` = its first day) only days of the same epoch count, and the
+    pre-launch calibration no longer applies: until the new epoch has `own_reference_min_days`
+    clean days the series is recalibrating and gets no score (returns None).
     """
-    if month in frozen and frozen[month].get("source", "").startswith("trailing"):
-        return frozen[month]
+    key = month if epoch is None else "%s@%s" % (month, epoch)
+    if key in frozen and frozen[key].get("source", "").startswith("trailing"):
+        return frozen[key]
+    points = [p for p in points if p.get("epoch") == epoch]
     start = month + "-01"
     lo = shift(start, -settings.get("reference_window_days", 90))
     vals = [p["v"] for p in points
@@ -117,19 +137,30 @@ def reference(points, month, settings, frozen, code=None):
     elif len(own) >= settings.get("own_reference_min_days", 10):
         ref = {k: round(scoring.percentile(own, q), 3) for k, q in (("p50", 50), ("p80", 80), ("p95", 95), ("p99", 99))}
         ref.update(n=len(own), source="own history")
+    elif epoch is not None:
+        frozen.pop(key, None)
+        return None
     elif code in (settings.get("calibration") or {}):
         ref = dict(settings["calibration"][code], n=len(vals))
     else:
         ref = dict(settings["bootstrap_reference"], n=len(vals), source="bootstrap")
-    frozen[month] = ref
+    frozen[key] = ref
     return ref
 
 
 def score_points(points, settings, frozen, code=None):
     for p in points:
-        ref = reference(points, p["d"][:7], settings, frozen, code)
+        ref = reference(points, p["d"][:7], settings, frozen, code, p.get("epoch"))
+        p["_ref"] = ref
         p["s"] = scoring.display_score(p["v"], ref)
         p["b"] = scoring.band(p["v"], ref)
+
+
+def _recalibrating(points, epoch, settings):
+    """Reference stand-in while a new epoch collects its first clean days."""
+    n = sum(1 for p in points if p.get("epoch") == epoch and p["v"] is not None
+            and not p["degraded"] and not p["provisional"])
+    return {"source": "recalibrating", "since": epoch, "n": n, "need": settings.get("own_reference_min_days", 10)}
 
 
 def _public(p):
@@ -156,14 +187,19 @@ def rebuild(store, markets, settings, annotations, site_dir, today=None):
         pts[m["code"]] = market_series(store, m["code"], days, settings)
         for src, d in market_series.switches.items():
             switch_days[src] = min(d, switch_days.get(src, d))
+    labels, notes = settings.get("source_labels") or {}, settings.get("source_notes") or {}
     annotations = list(annotations) + [
-        {"start": d, "end": d, "kind": "method", "label": "Data provider: %s" % src,
-         "note": "Keywords are re-baselined on this day; it carries no volatility score for the switch itself."}
+        {"start": d, "end": d, "kind": "method", "label": labels.get(src, "Data provider: %s" % src),
+         "note": notes.get(src, "Keywords are re-baselined on this day; it carries no volatility score for the switch itself.")}
         for src, d in sorted(switch_days.items(), key=lambda kv: kv[1])]
     gpts = global_series(pts, settings)
 
     series = {"global": gpts}
     series.update(pts)
+    bounds = sorted(set(switch_days.values()))
+    for points in series.values():
+        for p in points:
+            p["epoch"] = max((b for b in bounds if b <= p["d"]), default=None)
     for code, points in series.items():
         score_points(points, settings, frozen_all.setdefault(code, {}), code)
     store.save_state("references", frozen_all)
@@ -178,7 +214,8 @@ def rebuild(store, markets, settings, annotations, site_dir, today=None):
             "code": code,
             "name": name,
             "latest": _public(latest) if latest else None,
-            "reference": dict(frozen_all[code][latest["d"][:7]], floor=round(scoring.score_floor(frozen_all[code][latest["d"][:7]]), 3)) if latest else None,
+            "reference": (dict(latest["_ref"], floor=round(scoring.score_floor(latest["_ref"]), 3)) if latest["_ref"]
+                          else _recalibrating(points, latest["epoch"], settings)) if latest else None,
             "series": [_public(p) for p in visible],
         }
         out.update(extra or {})
@@ -233,7 +270,8 @@ def rebuild(store, markets, settings, annotations, site_dir, today=None):
         name = "All markets" if code == "global" else code.upper()
         svg = badge.render(("%s %s" % (label, "" if code == "global" else name)).strip(),
                            latest.get("s") if latest else None, latest.get("b") if latest else None,
-                           provisional=bool(latest and latest["provisional"]))
+                           provisional=bool(latest and latest["provisional"]),
+                           recalibrating=bool(latest and latest["v"] is not None and latest["_ref"] is None))
         with open(os.path.join(badge_dir, code + ".svg"), "w", encoding="utf-8") as f:
             f.write(svg)
     _write_sitemap(site_dir, settings, summary["latest_date"])

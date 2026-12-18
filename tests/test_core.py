@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import xml.dom.minidom
 
-from tracker import badge, guard, pipeline, report, scoring
+from tracker import badge, config, guard, pipeline, report, scoring
 from tracker.canonical import canonical_url, domain_of, is_social_or_forum
 from tracker.dataforseo import build_task, parse_organic
 from tracker.store import Store, shift
@@ -251,6 +251,58 @@ class Pipeline(unittest.TestCase):
         # A trailing reference, once made, stays frozen.
         frozen = {"2026-12": {"p50": 1, "p80": 1, "p95": 1, "p99": 1, "source": "trailing 90 days"}}
         self.assertIs(report.reference([], "2026-12", settings, frozen, "uk"), frozen["2026-12"])
+
+    def test_source_epoch_relabels_from_its_date_only(self):
+        settings = {"source_epochs": [{"from": "2026-12-12", "provider": "serpapi", "src": "serpapi-2"}]}
+        self.assertEqual(report.effective_src(settings, "2026-12-11", "serpapi"), "serpapi")
+        self.assertEqual(report.effective_src(settings, "2026-12-12", "serpapi"), "serpapi-2")
+        self.assertEqual(report.effective_src(settings, "2026-12-20", "dataforseo"), "dataforseo")
+        self.assertEqual(report.effective_src({}, "2026-12-20", "serpapi"), "serpapi")
+
+    def test_reference_is_measured_per_epoch(self):
+        old = [{"d": shift("2026-11-24", i), "v": 40.0, "degraded": False, "provisional": False, "epoch": None}
+               for i in range(18)]
+        new = [{"d": shift("2026-12-15", i), "v": 20.0, "degraded": False, "provisional": False, "epoch": "2026-12-12"}
+               for i in range(4)]
+        cal = {"p50": 44.0, "p80": 46.0, "p95": 50.0, "p99": 54.0, "source": "calibration"}
+        settings = {"calibration": {"uk": cal}, "bootstrap_reference": cal}
+        frozen = {}
+        # The old epoch keeps its own reference; the calmer new days don't drag it down.
+        ref = report.reference(old + new, "2026-12", settings, frozen, "uk", None)
+        self.assertEqual((ref["source"], ref["p50"], ref["n"]), ("own history", 40.0, 18))
+        # The new epoch has 4 clean days: recalibrating, not scored against calibration or old data.
+        self.assertIsNone(report.reference(old + new, "2026-12", settings, frozen, "uk", "2026-12-12"))
+        self.assertNotIn("2026-12@2026-12-12", frozen)
+        new += [dict(new[0], d=shift("2026-12-19", i)) for i in range(6)]
+        ref = report.reference(old + new, "2026-12", settings, frozen, "uk", "2026-12-12")
+        self.assertEqual((ref["source"], ref["p50"], ref["n"]), ("own history", 20.0, 10))
+        self.assertIn("2026-12@2026-12-12", frozen)
+        # Trailing window: only the epoch's own days count, so January stays on own history.
+        self.assertEqual(report.reference(old + new, "2027-01", settings, frozen, "uk", "2026-12-12")["source"], "own history")
+
+    def test_source_epoch_rebaselines_and_recalibrates(self):
+        store = Store(os.path.join(self.tmp, "epoch"))
+        for i in range(8):
+            d = shift("2026-11-01", i)
+            pipeline.ingest_first(store, d, "uk", {"kw": (["https://" + u for u in serp("a")], False)}, source="serpapi")
+            pipeline.finalize(store, d)
+        settings = {"min_scored_keywords": 1, "bootstrap_reference": {"p50": 1, "p80": 2, "p95": 3, "p99": 4},
+                    "global_min_markets": 1,
+                    "source_epochs": [{"from": "2026-11-05", "provider": "serpapi", "src": "serpapi-2"}],
+                    "source_labels": {"serpapi-2": "Data source change"}, "source_notes": {"serpapi-2": "why"}}
+        s = report.rebuild(store, [{"code": "uk", "name": "UK", "language_code": "en"}], settings, [],
+                           os.path.join(self.tmp, "site2"))
+        uk = s["markets"][0]
+        scored = [p["d"] for p in uk["series"] if p["v"] is not None]
+        # Warm-up of 3 days after the start and again after the epoch (11-05, 11-06, 11-07).
+        self.assertEqual(scored, ["2026-11-04", "2026-11-08"])
+        self.assertEqual(s["annotations"][-1], {"start": "2026-11-05", "end": "2026-11-05", "kind": "method",
+                                                "label": "Data source change", "note": "why"})
+        self.assertEqual(uk["latest"]["s"], None)
+        self.assertEqual(uk["reference"], {"source": "recalibrating", "since": "2026-11-05", "n": 1, "need": 10})
+        self.assertIsNotNone(uk["series"][3]["s"])  # 11-04 is still scored against the old epoch
+        with open(os.path.join(config.tool_dir(os.path.join(self.tmp, "site2"), settings), "badge", "uk.svg"), encoding="utf-8") as f:
+            self.assertIn("recalibrating", f.read())
 
 
 if __name__ == "__main__":

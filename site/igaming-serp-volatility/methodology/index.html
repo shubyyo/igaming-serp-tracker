@@ -105,6 +105,7 @@ v         = D / Dmax               Dmax = the value for a completely replaced to
 
   <h2 id="providers">Data providers</h2>
   <p>Results come from a commercial SERP API (SerpApi at launch, DataForSEO later). Every stored result records its provider. On the day the provider changes, keywords are re-baselined rather than scored, so the switch can't show up as volatility, and the chart marks that day.</p>
+  <p>A provider can also change how it fetches without any change on our side. On 12 December 2026, SerpApi's mobile results outside the US stopped switching between result sets from one fetch to the next. Day-to-day noise in seven of the eight markets roughly halved, while the US stayed where it was. We treat a change like that as a new data source: keywords re-baseline over three days, and the reference percentiles are measured only on data from after the change. Until a series has 10 clean days of the new data it shows as <em>recalibrating</em>, with no score, instead of being scored against the noisier history. Values before and after the change aren't directly comparable, and the chart marks the day.</p>
 
   <h2 id="limits">Known limits</h2>
   <ul>

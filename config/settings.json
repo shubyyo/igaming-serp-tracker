@@ -25,6 +25,9 @@
  "reference_window_days": 90,
  "reference_min_days": 30,
  "own_reference_min_days": 10,
+ "source_epochs": [{"from": "2026-12-12", "provider": "serpapi", "src": "serpapi-2"}],
+ "source_labels": {"serpapi-2": "Data source change: SerpApi results"},
+ "source_notes": {"serpapi-2": "From 12 Dec 2026 SerpApi's mobile results outside the US stopped switching between result sets from one fetch to the next, which roughly halved day-to-day noise in seven of eight markets. Nothing changed on our side. Keywords re-baseline over three days, and scores resume once the new data has 10 clean days. Values before and after are not directly comparable."},
  "bootstrap_reference": {"p50": 43.9, "p80": 46.0, "p95": 50.4, "p99": 54.5},
  "publish_days": 365
 }

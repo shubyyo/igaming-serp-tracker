@@ -28,8 +28,8 @@ def _width(text):
     return int(w + 12)
 
 
-def render(label, score, band_name, provisional=False):
-    value = "no data" if score is None else "%.1f %s" % (score, band_name)
+def render(label, score, band_name, provisional=False, recalibrating=False):
+    value = ("recalibrating" if recalibrating else "no data") if score is None else "%.1f %s" % (score, band_name)
     if provisional and score is not None:
         value += "*"
     lw, vw = _width(label), _width(value)

@@ -29,6 +29,8 @@ Run `python -m tracker quota` to see the SerpApi plan, the searches left and how
 
 **Switching.** Every stored result records its provider. On the first day after a switch, each keyword is re-baselined instead of scored, because two providers see slightly different SERPs. The chart gets an automatic "Data provider" annotation for that day.
 
+**Source epochs.** A provider can change its fetching without anything changing here. `settings.json → source_epochs` relabels a provider's results from a date on (for example `{"from": "2026-12-12", "provider": "serpapi", "src": "serpapi-2"}`), at scoring time only, without rewriting `data/days`. The scorer then treats that day exactly like a provider switch: a 3-day re-baseline, plus an annotation that takes its label and note from `source_labels` and `source_notes`. References are measured per epoch. After a switch, the pre-launch calibration and bootstrap no longer apply, and a series reads as `recalibrating` (no score, `reference.source = "recalibrating"`) until the epoch has `own_reference_min_days` clean days. Frozen references are keyed `YYYY-MM@epoch` after the first switch. Added after SerpApi's non-US mobile results stopped flipping between result sets on 2026-12-12, which halved the noise floor in seven of eight markets.
+
 ## Daily cycle (UTC)
 
 `.github/workflows/daily.yml` triggers `python -m tracker daily` every hour at :17 from 05:17 to 22:17. That one job runs the whole day:
